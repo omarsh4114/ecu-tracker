@@ -11,17 +11,20 @@
     ],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "allowJs": true,
     "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "noEmit": true,
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
       ]
-    },
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "noEmit": true
-  }
+    }
+  },
+  "include": [
+    "src/**/*"
+  ]
 }
