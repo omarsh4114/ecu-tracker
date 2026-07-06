@@ -177,8 +177,16 @@ export async function getDocs(queryRef: any) {
 export function onSnapshot(ref: any, callback: any) {
   const channelName = `realtime-${ref.table}-${ref.id || 'all'}`;
   
- const channel = supabase.channel(channelName);
+// 1. Remove the channel if it already exists to clear out old state/subscriptions
+  const existingChannel = supabase.getChannels().find(c => c.name === channelName);
+  if (existingChannel) {
+    supabase.removeChannel(existingChannel);
+  }
 
+  // 2. Create a clean, brand-new channel instance
+  const channel = supabase.channel(channelName);
+
+  // 3. Attach the listener safely FIRST, then chain .subscribe() at the end
   channel
     .on('postgres_changes', { event: '*', schema: 'public', table: ref.table }, (payload) => {
       if (ref.id) {
@@ -186,14 +194,8 @@ export function onSnapshot(ref: any, callback: any) {
       } else {
         getDocs({ table: ref.table }).then(callback);
       }
-    });
-
-  // Put the subscription in a safe state check or clean it up
-  channel.subscribe((status) => {
-    if (status === 'SUBSCRIBED') {
-      // Safely connected
-    }
-  });
+    })
+    .subscribe();
 
   if (ref.id) {
     getDoc(ref).then(callback);
