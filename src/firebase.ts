@@ -177,16 +177,23 @@ export async function getDocs(queryRef: any) {
 export function onSnapshot(ref: any, callback: any) {
   const channelName = `realtime-${ref.table}-${ref.id || 'all'}`;
   
-  const channel = supabase
-    .channel(channelName)
-    .on('postgres_changes', { event: '*', schema: 'public', table: ref.table }, () => {
+ const channel = supabase.channel(channelName);
+
+  channel
+    .on('postgres_changes', { event: '*', schema: 'public', table: ref.table }, (payload) => {
       if (ref.id) {
         getDoc(ref).then(callback);
       } else {
         getDocs({ table: ref.table }).then(callback);
       }
-    })
-    .subscribe();
+    });
+
+  // Put the subscription in a safe state check or clean it up
+  channel.subscribe((status) => {
+    if (status === 'SUBSCRIBED') {
+      // Safely connected
+    }
+  });
 
   if (ref.id) {
     getDoc(ref).then(callback);
