@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A student profile containing academic data for specific subjects.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Student full name" },
+        "studentId": { "type": "string", "description": "Academic ID" },
+        "email": { "type": "string", "format": "email" },
+        "subjects": {
+          "type": "object",
+          "description": "Map of subject keys to academic records",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "assignments": {
+                "type": "array",
+                "items": { "type": "boolean" },
+                "minItems": 10,
+                "maxItems": 10
+              },
+              "quizzes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "score": { "type": "number" },
+                    "maxScore": { "type": "number" }
+                  }
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "midterm": {
+                "type": "number",
+                "description": "Midterm score (out of 20)"
+              }
+            }
+          }
+        },
+        "content": { "type": "string", "description": "Personal academic content or notes" }
+      },
+      "required": ["uid", "name", "studentId"]
+    },
+    "Bulletin": {
+      "title": "Bulletin",
+      "description": "A global announcement posted by an administrator.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "warning", "success", "error"] },
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Collection of student academic profiles"
+    },
+    "/logs/{logId}": {
+      "schema": "object",
+      "description": "System activity logs for administrators"
+    },
+    "/bulletins/{bulletinId}": {
+      "schema": "Bulletin",
+      "description": "Global announcements collection"
+    }
+  }
+}
