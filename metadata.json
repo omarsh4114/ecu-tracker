@@ -1,5 +1,6 @@
 {
   "name": "Egyptian Chinese University Tracker",
   "description": "Academic monitoring system for Egyptian Chinese University students to track assignments, quizzes, and midterm scores.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,75 +1,172 @@
 {
   "entities": {
-    "Student": {
-      "title": "Student",
-      "description": "A student profile containing academic data for specific subjects.",
+    "User": {
+      "title": "User",
+      "description": "User profile and role information",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "description": "Firebase Auth UID" },
-        "name": { "type": "string", "description": "Student full name" },
-        "studentId": { "type": "string", "description": "Academic ID" },
-        "email": { "type": "string", "format": "email" },
-        "subjects": {
-          "type": "object",
-          "description": "Map of subject keys to academic records",
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "assignments": {
-                "type": "array",
-                "items": { "type": "boolean" },
-                "minItems": 10,
-                "maxItems": 10
-              },
-              "quizzes": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "score": { "type": "number" },
-                    "maxScore": { "type": "number" }
-                  }
-                },
-                "minItems": 5,
-                "maxItems": 5
-              },
-              "midterm": {
-                "type": "number",
-                "description": "Midterm score (out of 20)"
-              }
-            }
-          }
-        },
-        "content": { "type": "string", "description": "Personal academic content or notes" }
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "ta", "student"] },
+        "status": { "type": "string", "enum": ["pending", "approved"] },
+        "groupCode": { "type": "string" },
+        "selectedCourses": { "type": "array" },
+        "selectedGroups": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "name", "studentId"]
+      "required": ["uid", "email", "role"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student academic record and profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "studentId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "groupCode": { "type": "string" },
+        "elective": { "type": "string" },
+        "status": { "type": "string" },
+        "subjects": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Log of changes to student records",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "targetStudentId": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "actorUid", "timestamp"]
+    },
+    "Visit": {
+      "title": "Visit",
+      "description": "Visitor tracking data",
+      "type": "object",
+      "properties": {
+        "userAgent": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "General application activity",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "user": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
     },
     "Bulletin": {
       "title": "Bulletin",
-      "description": "A global announcement posted by an administrator.",
+      "description": "Public announcements",
       "type": "object",
       "properties": {
         "title": { "type": "string" },
         "content": { "type": "string" },
-        "type": { "type": "string", "enum": ["info", "warning", "success", "error"] },
         "author": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Group": {
+      "title": "Academic Group",
+      "description": "A group of students",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["title", "content", "type", "createdAt"]
+      "required": ["name"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "An academic subject/course",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "type": { "type": "string", "enum": ["mandatory", "elective"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code"]
+    },
+    "Grade": {
+      "title": "Grade Record",
+      "description": "A student's grade in a specific subject",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "groupId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "marks": { 
+          "type": "object",
+          "properties": {
+            "midterm": { "type": "number" },
+            "coursework": { "type": "number" },
+            "practical": { "type": "number" },
+            "final": { "type": "number" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["studentUid", "subjectId", "groupId"]
     }
   },
   "firestore": {
-    "/students/{studentId}": {
+    "users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "groups/{groupId}": {
+      "schema": "Group",
+      "description": "Academic Groups"
+    },
+    "subjects/{subjectId}": {
+      "schema": "Subject",
+      "description": "Academic Subjects"
+    },
+    "grades/{gradeId}": {
+      "schema": "Grade",
+      "description": "Student Subject Grades"
+    },
+    "students/{studentId}": {
       "schema": "Student",
-      "description": "Collection of student academic profiles"
+      "description": "Student records and grades"
     },
-    "/logs/{logId}": {
-      "schema": "object",
-      "description": "System activity logs for administrators"
+    "auditLogs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Security audit for edits"
     },
-    "/bulletins/{bulletinId}": {
+    "logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "General activity logs"
+    },
+    "visits/{visitId}": {
+      "schema": "Visit",
+      "description": "Visitor tracking"
+    },
+    "bulletins/{bulletinId}": {
       "schema": "Bulletin",
-      "description": "Global announcements collection"
+      "description": "Announcements"
+    },
+    "banned_users/{email}": {
+      "schema": "object",
+      "description": "Banned users list"
     }
   }
 }

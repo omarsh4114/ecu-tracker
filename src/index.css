@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Space Grotesk", sans-serif;
+
+  --color-background: #06090f;
+  --color-on-background: #e2e8f0;
+  --color-primary: #89ceff;
+  --color-primary-container: #0ea5e9;
+  --color-on-primary: #00344d;
+  --color-secondary: #b5c4ff;
+  --color-secondary-container: #284493;
+  --color-on-secondary: #032979;
+  --color-surface: #06090f;
+  --color-surface-container-low: #0a0e16;
+  --color-surface-container: #0f141e;
+  --color-surface-container-high: #161c28;
+  --color-surface-container-highest: #1f2736;
+  --color-surface-variant: #1f2736;
+  --color-on-surface: #d9e3f4;
+  --color-on-surface-variant: #bec8d2;
+  --color-outline: #88929b;
+  --color-outline-variant: #3e4850;
+  --color-error: #ffb4ab;
+
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 9999px;
+}
+
+@utility circuit-bg {
+  background-image: radial-gradient(#0ea5e9 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  opacity: 0.05;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-background font-body selection:bg-primary/30;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-container;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-outline-variant/30 rounded-full hover:bg-primary/30 transition-colors;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
